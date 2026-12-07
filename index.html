@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="QueueFlow: join campus queues digitally and see live wait times.">
+<meta name="description" content="QueueFlow: join campus queues digitally, track your place and see live wait times.">
 <title>QueueFlow – Smart Campus Queue System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -11,17 +11,20 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress"></div>
 
 <header class="top">
   <div class="wrap bar">
     <a class="logo" href="#home"><span>Q</span>QueueFlow</a>
     <nav id="nav" aria-label="Main">
       <ul>
+        <li><a href="#how">How it works</a></li>
         <li><a href="#services">Counters</a></li>
         <li><a href="#join">Join</a></li>
         <li><a href="#live">Live board</a></li>
+        <li><a href="#busy">Best time</a></li>
         <li><a href="#faq">FAQ</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="#contact">Feedback</a></li>
       </ul>
     </nav>
     <div class="actions">
@@ -34,9 +37,11 @@
 <main id="main" class="wrap">
   <section class="hero" id="home">
     <div>
+      <p class="live"><i></i> Live on campus right now</p>
       <h1>Skip the line. Keep your day.</h1>
-      <p>QueueFlow lets students take a digital token for the fee counter, library, canteen and more, then follow the wait in real time.</p>
+      <p class="sub">Take a digital token for the fee counter, library, canteen and more. Follow your place in real time and walk over only when it is nearly your turn.</p>
       <p class="cta"><a class="btn token" href="#join">Get a token</a><a class="btn alt" href="#live">View live board</a></p>
+      <div class="reco" id="reco"></div>
     </div>
     <aside class="ticket" aria-live="polite" aria-label="Now serving">
       <div class="pills" id="heroPills"></div>
@@ -50,6 +55,16 @@
   </section>
 
   <div class="stats" id="stats" aria-label="Campus summary"></div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Pick a counter</b><span>See wait times for every counter before you leave your seat.</span></li>
+      <li><b>Get a token</b><span>Enter your name and roll number. Urgent visits move ahead.</span></li>
+      <li><b>Track your place</b><span>Get an alert when you are two turns away.</span></li>
+      <li><b>Walk in</b><span>Show your token at the counter when it is called.</span></li>
+    </ol>
+  </section>
 
   <section id="services">
     <h2>Campus counters</h2>
@@ -73,6 +88,7 @@
           <label><input type="radio" name="prio" value="normal" checked> Normal</label>
           <label><input type="radio" name="prio" value="urgent"> Urgent</label>
         </fieldset>
+        <label class="check"><input type="checkbox" id="alertChk" checked> Alert me with sound and vibration</label>
         <button class="btn token" type="submit">Get my token</button>
         <p class="msg" id="formMsg" role="status"></p>
       </form>
@@ -88,7 +104,8 @@
     <div class="tools">
       <select id="viewSel" aria-label="Choose counter to view"></select>
       <input id="search" type="search" placeholder="Search name or token" aria-label="Search queue">
-      <label class="check"><input type="checkbox" id="simChk"> Simulate live activity</label>
+      <label class="check"><input type="checkbox" id="simChk" checked> Simulate live activity</label>
+      <button class="btn alt small" id="csvBtn" type="button">Export CSV</button>
     </div>
     <div class="tablebox">
       <table>
@@ -99,7 +116,11 @@
     </div>
     <details class="staff">
       <summary>Staff controls</summary>
-      <div class="tools">
+      <div class="tools" id="pinRow">
+        <input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN (demo: 1234)" aria-label="Staff PIN">
+        <button class="btn" id="pinBtn" type="button">Unlock</button>
+      </div>
+      <div class="tools" id="staffPanel" hidden>
         <button class="btn" id="nextBtn" type="button">Call next</button>
         <button class="btn alt" id="toggleBtn" type="button">Close counter</button>
         <span class="stepper">
@@ -113,6 +134,12 @@
     </details>
   </section>
 
+  <section id="busy">
+    <h2>Best time to visit</h2>
+    <p class="lead" id="busyLead">Typical crowd through the day.</p>
+    <div class="tablebox"><div class="chart" id="chart" role="img" aria-label="Typical crowd by hour"></div></div>
+  </section>
+
   <section id="faq">
     <h2>Frequently asked questions</h2>
     <div class="faq">
@@ -120,6 +147,7 @@
       <details><summary>What if I miss my turn?</summary><p>Go to the counter and ask the staff. They can call you again or add you back to the queue.</p></details>
       <details><summary>Can I join more than one queue?</summary><p>Yes, but only one token per counter.</p></details>
       <details><summary>Is my roll number visible to others?</summary><p>No. The live board shows only the last four characters.</p></details>
+      <details><summary>Can I save my token?</summary><p>Yes. After you join, download the token as an image.</p></details>
     </div>
   </section>
 
@@ -131,6 +159,13 @@
       <input id="cName" type="text" autocomplete="name" required>
       <label for="cMail">College email</label>
       <input id="cMail" type="email" autocomplete="email" placeholder="name@college.edu" required>
+      <fieldset class="stars"><legend>Rating</legend>
+        <label><input type="radio" name="star" value="5" checked> 5</label>
+        <label><input type="radio" name="star" value="4"> 4</label>
+        <label><input type="radio" name="star" value="3"> 3</label>
+        <label><input type="radio" name="star" value="2"> 2</label>
+        <label><input type="radio" name="star" value="1"> 1</label>
+      </fieldset>
       <label for="cText">Message</label>
       <textarea id="cText" rows="4" required></textarea>
       <button class="btn" type="submit">Send feedback</button>
@@ -149,6 +184,11 @@
     <p>&copy; 2026 QueueFlow. <a href="#home">Back to top</a></p>
   </div>
 </footer>
+
+<dialog id="tokDlg" aria-label="Your token">
+  <canvas id="tokCanvas" width="640" height="280"></canvas>
+  <div class="tools"><button class="btn token" id="dlBtn" type="button">Download image</button><button class="btn alt" id="closeDlg" type="button">Close</button></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="script.js"></script>
 </body>
